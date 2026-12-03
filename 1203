@@ -1,0 +1,64 @@
+class Solution {
+    public int[] sortItems(int n, int m, int[] group, List<List<Integer>> beforeItems) {
+        for (int i = 0; i < n; i++) if (group[i] == -1) group[i] = m++;
+        
+        int E = 0;
+        for (List<Integer> l : beforeItems) E += l.size();
+        int GE = 0;
+        for (int i = 0; i < n; i++)
+            for (int p : beforeItems.get(i))
+                if (group[p] != group[i]) GE++;
+        
+        int[] iHead = new int[n], iTo = new int[E], iNext = new int[E];
+        int[] gHead = new int[m], gTo = new int[GE], gNext = new int[GE];
+        java.util.Arrays.fill(iHead, -1);
+        java.util.Arrays.fill(gHead, -1);
+        int[] iIndeg = new int[n], gIndeg = new int[m];
+        
+        int ie = 0, ge = 0;
+        for (int i = 0; i < n; i++) {
+            for (int p : beforeItems.get(i)) {
+                iTo[ie] = i; iNext[ie] = iHead[p]; iHead[p] = ie; ie++;
+                iIndeg[i]++;
+                int gp = group[p], gi = group[i];
+                if (gp != gi) {
+                    gTo[ge] = gi; gNext[ge] = gHead[gp]; gHead[gp] = ge; ge++;
+                    gIndeg[gi]++;
+                }
+            }
+        }
+        
+        int[] gOrder = topo(gHead, gTo, gNext, gIndeg, m);
+        if (gOrder == null) return new int[0];
+        int[] iOrder = topo(iHead, iTo, iNext, iIndeg, n);
+        if (iOrder == null) return new int[0];
+        
+        int[] gSize = new int[m];
+        for (int i = 0; i < n; i++) gSize[group[i]]++;
+        int[] gStart = new int[m];
+        int cur = 0;
+        for (int i = 0; i < m; i++) { int g = gOrder[i]; gStart[g] = cur; cur += gSize[g]; }
+        
+        int[] pos = gStart.clone();
+        int[] result = new int[n];
+        for (int i = 0; i < n; i++) { int it = iOrder[i]; result[pos[group[it]]++] = it; }
+        return result;
+    }
+    
+    private int[] topo(int[] head, int[] to, int[] nxt, int[] indeg, int size) {
+        int[] q = new int[size];
+        int qh = 0, qt = 0;
+        for (int i = 0; i < size; i++) if (indeg[i] == 0) q[qt++] = i;
+        int[] order = new int[size];
+        int idx = 0;
+        while (qh < qt) {
+            int u = q[qh++];
+            order[idx++] = u;
+            for (int e = head[u]; e != -1; e = nxt[e]) {
+                int v = to[e];
+                if (--indeg[v] == 0) q[qt++] = v;
+            }
+        }
+        return idx == size ? order : null;
+    }
+}
