@@ -1,0 +1,52 @@
+class Solution {
+    public int countPyramids(int[][] grid) {
+        int m = grid.length, n = grid[0].length;
+        int total = 0;
+
+        for (int i = m - 1; i >= 0; i--) {
+            int[] row = grid[i];
+            if (i == m - 1) {
+                for (int j = 0; j < n; j++) {
+                    if (row[j] > 0) row[j] = 1;
+                }
+            } else {
+                int[] below = grid[i + 1];
+                for (int j = 0; j < n; j++) {
+                    if (row[j] > 0) {
+                        int l = j > 0 ? below[j - 1] : 0;
+                        int c = below[j];
+                        int r = j < n - 1 ? below[j + 1] : 0;
+                        int mn = l < c ? l : c;
+                        if (r < mn) mn = r;
+                        row[j] = mn + 1;
+                        total += row[j] - 1;
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < m; i++) {
+            int[] row = grid[i];
+            if (i == 0) {
+                for (int j = 0; j < n; j++) {
+                    if (row[j] > 0) row[j] = 1;
+                }
+            } else {
+                int[] above = grid[i - 1];
+                for (int j = 0; j < n; j++) {
+                    if (row[j] > 0) {
+                        int l = j > 0 ? above[j - 1] : 0;
+                        int c = above[j];
+                        int r = j < n - 1 ? above[j + 1] : 0;
+                        int mn = l < c ? l : c;
+                        if (r < mn) mn = r;
+                        row[j] = mn + 1;
+                        total += row[j] - 1;
+                    }
+                }
+            }
+        }
+
+        return total;
+    }
+}
